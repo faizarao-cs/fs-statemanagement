@@ -2,38 +2,24 @@ name: Unicafe tests
 
 on:
   push:
-    branches: [xmain]
+    branches: [main]
 
 jobs:
-  playwright-tests:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-
-      - name: Install unicafe dependencies
+          node-version: 22
+      - name: Install app dependencies
         working-directory: unicafe
-        run: npm ci
-
+        run: npm install
       - name: Install test dependencies
         working-directory: unicafe-tests
-        run: npm ci
-
-      - name: Install Playwright browsers
-        working-directory: unicafe-tests
-        run: npx playwright install --with-deps chromium
-
+        run: |
+          npm install
+          npx playwright install chromium
       - name: Run Playwright tests
         working-directory: unicafe-tests
-        run: npx playwright test
-
-      - name: Upload Playwright report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: unicafe-tests/playwright-report/
-          retention-days: 14
+        run: npm test
